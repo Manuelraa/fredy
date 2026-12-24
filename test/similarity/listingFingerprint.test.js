@@ -236,6 +236,41 @@ describe('listingFingerprint', () => {
       expect(duplicateOf(a, b)).toBe(true);
     });
 
+    it('keeps two flats behind different doors apart even when they cost the same', () => {
+      const flat = { jobId: 'job', size: 69, rooms: 2, price: 1150 };
+      const a = buildFingerprint({
+        ...flat,
+        provider: 'immoscout',
+        title: 'Helle Wohnung am Park',
+        address: 'Hauptstraße 51, 93049 Regensburg',
+      });
+      const b = buildFingerprint({
+        ...flat,
+        provider: 'kleinanzeigen',
+        price: 1140,
+        title: 'Altbau mit Stuck',
+        address: 'Gartenstraße 46, 93049 Regensburg',
+      });
+      expect(isLikelyDuplicate(a, b)).toBe(false);
+    });
+
+    it('still matches on the price when one portal withholds the street', () => {
+      const flat = { jobId: 'job', size: 69, rooms: 2, price: 1150 };
+      const a = buildFingerprint({
+        ...flat,
+        provider: 'immoscout',
+        title: 'Helle Wohnung am Park',
+        address: 'Hauptstraße 51, 93049 Regensburg',
+      });
+      const b = buildFingerprint({
+        ...flat,
+        provider: 'immowelt',
+        title: 'Altbau mit Stuck',
+        address: '93049 Regensburg',
+      });
+      expect(isLikelyDuplicate(a, b)).toBe(true);
+    });
+
     it('keeps two different flats apart when only size, rooms and district agree', () => {
       const other = {
         ...immowelt,
